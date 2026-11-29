@@ -1,0 +1,42 @@
+import axios from 'axios'
+
+const api = axios.create({
+  baseURL: '/',
+  headers: { Accept: 'application/json' },
+})
+
+function getPayloadData(payload) {
+  return Array.isArray(payload) ? payload : payload?.data ?? []
+}
+
+export async function fetchVtubers() {
+  const response = await api.get('/api/vtubers')
+  return getPayloadData(response.data)
+}
+
+export async function fetchVtuberYoutubeVideos(vtuberId, { refresh = false } = {}) {
+  const response = await api.get(
+    `/api/vtubers/${encodeURIComponent(vtuberId)}/youtube/videos`,
+    { params: refresh ? { refresh: 1 } : undefined },
+  )
+  return getPayloadData(response.data)
+}
+
+export async function fetchAllVtuberYoutubeVideos({ refresh = false } = {}) {
+  const response = await api.get('/api/vtubers/youtube/videos', {
+    params: refresh ? { refresh: 1 } : undefined,
+  })
+  const payload = getPayloadData(response.data)
+  return {
+    videos: Array.isArray(payload?.videos) ? payload.videos : [],
+    errors: Array.isArray(payload?.errors) ? payload.errors : [],
+  }
+}
+
+export function getApiErrorMessage(error) {
+  if (error.response?.data?.error) return error.response.data.error
+  if (error.code === 'ERR_NETWORK') {
+    return 'Flaskサーバーに接続できません。localhost:5000で起動しているか確認してください。'
+  }
+  return error.message || 'データの取得に失敗しました。'
+}
