@@ -1,4 +1,4 @@
-import { ArrowUpRight, PlayCircle, Youtube } from 'lucide-react'
+import { ArrowUpRight, Play, PlayCircle } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { useVtubers } from '../../../hooks/useVtubers.js'
 
@@ -31,10 +31,10 @@ export default function VtuberYouTubePage() {
         {channelUrl && <a className="social-external-link" href={channelUrl} target="_blank" rel="noreferrer">YouTubeで開く <ArrowUpRight size={15} /></a>}
       </div>
       {!channelId ? (
-        <div className="empty-state"><Youtube size={28} /><strong>YouTubeチャンネルが登録されていません</strong><span>VTuberのCSVにyoutube_idを設定してください。</span></div>
+        <div className="empty-state"><Play size={28} /><strong>YouTubeチャンネルが登録されていません</strong><span>VTuberのCSVにyoutube_idを設定してください。</span></div>
       ) : uploadsPlaylistId ? (
         <section className="social-content-panel">
-          <div className="social-panel-heading"><div><Youtube size={19} /><strong>{vtuber.name} の動画</strong></div><span>CHANNEL VIDEOS</span></div>
+          <div className="social-panel-heading"><div><Play size={19} /><strong>{vtuber.name} の動画</strong></div><span>CHANNEL VIDEOS</span></div>
           <div className="youtube-player-wrap">
             <iframe
               title={`${vtuber.name} のYouTube動画`}
