@@ -43,6 +43,10 @@ function formatDuration(seconds) {
   return `${minutes}:${String(remainingSeconds).padStart(2, '0')}`
 }
 
+function getMyTubeUrl(videoId) {
+  return `http://localhost:5000/react/MediaPlayer/watch?v=${encodeURIComponent(videoId)}&type=youtube`
+}
+
 function VideoCard({ video }) {
   const statusLabel = {
     live: '配信中',
@@ -55,7 +59,8 @@ function VideoCard({ video }) {
   const duration = video.status === 'archive' ? formatDuration(video.duration_seconds) : ''
 
   return (
-    <a className="youtube-video-card" href={video.url} target="_blank" rel="noreferrer">
+    <article className="youtube-video-card">
+      <a className="youtube-video-card-main" href={video.url} target="_blank" rel="noopener noreferrer">
       <div className="youtube-video-thumbnail">
         {video.thumbnail ? (
           <img src={video.thumbnail} alt="" loading="lazy" />
@@ -74,10 +79,18 @@ function VideoCard({ video }) {
         <h3>{video.title}</h3>
         <div className="youtube-video-meta">
           <span><Clock3 size={12} /> {dateLabel || '日時不明'}</span>
-          <span className="youtube-video-open">YouTubeで開く <ArrowUpRight size={12} /></span>
         </div>
       </div>
-    </a>
+      </a>
+      <div className="youtube-video-actions">
+        <a className="youtube-video-action" href={video.url} target="_blank" rel="noopener noreferrer">
+          YouTubeで開く <ArrowUpRight size={12} />
+        </a>
+        <a className="youtube-video-action mytube" href={getMyTubeUrl(video.id)} target="_blank" rel="noopener noreferrer">
+          MyTubeで開く <ArrowUpRight size={12} />
+        </a>
+      </div>
+    </article>
   )
 }
 
