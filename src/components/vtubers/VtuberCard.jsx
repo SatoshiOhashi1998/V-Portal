@@ -1,12 +1,14 @@
-import { ExternalLink, Heart, Play } from 'lucide-react'
+import { ExternalLink, Heart, MessageCircle, Play } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 function getInitials(name = '') {
   return [...name].slice(0, 2).join('')
 }
 
 export default function VtuberCard({ vtuber }) {
-  const twitterId = vtuber.twitter_id?.replace(/^@/, '')
-  const youtubeId = vtuber.youtube_id
+  const hasX = Boolean(vtuber.twitter_id?.trim())
+  const hasYouTube = Boolean(vtuber.youtube_id?.trim())
+
   return (
     <article className="vtuber-card">
       <div className="vtuber-card-top">
@@ -18,8 +20,9 @@ export default function VtuberCard({ vtuber }) {
         {vtuber.group && <p className="vtuber-group">{vtuber.group}</p>}
       </div>
       <div className="vtuber-card-links">
-        {twitterId && <a href={'https://x.com/' + encodeURIComponent(twitterId)} target="_blank" rel="noreferrer">X <ExternalLink size={13} /></a>}
-        {youtubeId && <a href={'https://www.youtube.com/channel/' + encodeURIComponent(youtubeId)} target="_blank" rel="noreferrer"><Play size={14} /> Play <ExternalLink size={13} /></a>}
+        {hasYouTube && <Link to={`/vtubers/${encodeURIComponent(vtuber.id)}/youtube`}><Play size={14} /> YouTube</Link>}
+        {hasX && <Link to={`/vtubers/${encodeURIComponent(vtuber.id)}/x`}><MessageCircle size={14} /> X</Link>}
+        {hasYouTube && <a href={vtuber.youtube_id.startsWith('http') ? vtuber.youtube_id : vtuber.youtube_id.startsWith('@') ? `https://www.youtube.com/${vtuber.youtube_id}` : `https://www.youtube.com/channel/${encodeURIComponent(vtuber.youtube_id)}`} target="_blank" rel="noreferrer" aria-label="YouTubeを新しいタブで開く"><ExternalLink size={13} /></a>}
       </div>
     </article>
   )
