@@ -85,7 +85,8 @@ a { color: inherit; text-decoration: none; }
 .vtuber-card { min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); transition: transform .2s ease,border-color .2s ease; }
 .vtuber-card:hover { transform: translateY(-3px); border-color: rgba(169,149,255,.35); }
 .vtuber-card-top { display: flex; align-items: flex-start; justify-content: space-between; }
-.vtuber-avatar { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 15px; background: linear-gradient(135deg,#514878,#33334d); color: #e1d9ff; font-size: 15px; font-weight: 700; }
+.vtuber-avatar { width: 48px; height: 48px; display: grid; place-items: center; overflow: hidden; border-radius: 15px; background: linear-gradient(135deg,#514878,#33334d); color: #e1d9ff; font-size: 15px; font-weight: 700; }
+.vtuber-avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .favorite-indicator { color: #ef9bbd; }
 .vtuber-card-info { min-height: 59px; padding-top: 13px; }
 .vtuber-card-info h3 { overflow: hidden; margin: 0; color: #e9e8f2; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
