@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Archive,
   CalendarClock,
@@ -94,7 +94,7 @@ export default function VideosPage() {
   const [error, setError] = useState('')
   const [lastUpdated, setLastUpdated] = useState(null)
 
-  async function loadVideos({ refresh = false } = {}) {
+  const loadVideos = useCallback(async ({ refresh = false } = {}) => {
     if (refresh) setRefreshing(true)
     else setLoading(true)
     setError('')
@@ -109,11 +109,11 @@ export default function VideosPage() {
       setLoading(false)
       setRefreshing(false)
     }
-  }
+  }, [])
 
   useEffect(() => {
     loadVideos()
-  }, [])
+  }, [loadVideos])
 
   const groups = useMemo(
     () => [...new Set(videos.map((video) => video.group).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ja')),
@@ -161,7 +161,7 @@ export default function VideosPage() {
             <h2>全VTuberの動画</h2>
           </div>
           <div className="video-refresh-area">
-            {lastUpdated && <span className="video-updated-at">取得 {lastUpdated.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })}</span>}
+            {lastUpdated && <span className="video-updated-at">読み込み {lastUpdated.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })}</span>}
             <button className="video-refresh-button" type="button" onClick={() => loadVideos({ refresh: true })} disabled={loading || refreshing}>
               <RefreshCw size={14} className={refreshing ? 'is-spinning' : ''} />
               {refreshing ? '更新中...' : '手動更新'}
