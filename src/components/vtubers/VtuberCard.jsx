@@ -1,4 +1,4 @@
-import { ExternalLink, Heart, Youtube } from 'lucide-react'
+import { ExternalLink, Heart, Play } from 'lucide-react'
 
 function getInitials(name = '') {
   return [...name].slice(0, 2).join('')
@@ -19,7 +19,7 @@ export default function VtuberCard({ vtuber }) {
       </div>
       <div className="vtuber-card-links">
         {twitterId && <a href={'https://x.com/' + encodeURIComponent(twitterId)} target="_blank" rel="noreferrer">X <ExternalLink size={13} /></a>}
-        {youtubeId && <a href={'https://www.youtube.com/channel/' + encodeURIComponent(youtubeId)} target="_blank" rel="noreferrer"><Youtube size={14} /> YouTube <ExternalLink size={13} /></a>}
+        {youtubeId && <a href={'https://www.youtube.com/channel/' + encodeURIComponent(youtubeId)} target="_blank" rel="noreferrer"><Play size={14} /> Play <ExternalLink size={13} /></a>}
       </div>
     </article>
   )
