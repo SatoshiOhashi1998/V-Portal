@@ -11,6 +11,12 @@ export async function fetchVtubers() {
   return Array.isArray(payload) ? payload : payload?.data ?? []
 }
 
+export async function fetchVtuberYoutubeVideos(vtuberId) {
+  const response = await api.get(`/api/vtubers/${encodeURIComponent(vtuberId)}/youtube/videos`)
+  const payload = response.data
+  return Array.isArray(payload) ? payload : payload?.data ?? []
+}
+
 export function getApiErrorMessage(error) {
   if (error.response?.data?.error) return error.response.data.error
   if (error.code === 'ERR_NETWORK') {
