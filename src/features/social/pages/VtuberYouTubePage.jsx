@@ -6,6 +6,7 @@ import {
   Clock3,
   Play,
   Radio,
+  RefreshCw,
 } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { useVtubers } from '../../../hooks/useVtubers.js'
@@ -88,6 +89,21 @@ export default function VtuberYouTubePage() {
   const [activeTab, setActiveTab] = useState('all')
   const [videosLoading, setVideosLoading] = useState(false)
   const [videosError, setVideosError] = useState('')
+  const [manualRefreshing, setManualRefreshing] = useState(false)
+
+  async function refreshVideos() {
+    if (!vtuber?.id || manualRefreshing) return
+    setManualRefreshing(true)
+    setVideosError('')
+    try {
+      const items = await fetchVtuberYoutubeVideos(vtuber.id, { refresh: true })
+      setVideos(Array.isArray(items) ? items : [])
+    } catch (requestError) {
+      setVideosError(getApiErrorMessage(requestError))
+    } finally {
+      setManualRefreshing(false)
+    }
+  }
 
   useEffect(() => {
     if (!vtuber?.id) return undefined
@@ -168,7 +184,13 @@ export default function VtuberYouTubePage() {
               <span className="eyebrow">CHANNEL LIBRARY</span>
               <h2>{vtuber.name} の動画</h2>
             </div>
-            {!videosLoading && !videosError && <span className="youtube-total-count">{videos.length} VIDEOS</span>}
+            <div className="youtube-heading-actions">
+              {!videosLoading && !videosError && <span className="youtube-total-count">{videos.length} VIDEOS</span>}
+              <button className="video-refresh-button" type="button" onClick={refreshVideos} disabled={videosLoading || manualRefreshing}>
+                <RefreshCw size={14} className={manualRefreshing ? 'is-spinning' : ''} />
+                {manualRefreshing ? '更新中...' : '手動更新'}
+              </button>
+            </div>
           </div>
 
           <div className="youtube-tabs" role="tablist" aria-label="動画の種類">
@@ -204,7 +226,7 @@ export default function VtuberYouTubePage() {
             </div>
           )}
 
-          <p className="social-help-text">チャンネルの最新50件を取得しています。動画カードを選択するとYouTubeで開きます。</p>
+          <p className="social-help-text">チャンネルの最新50件を対象にしています。通常アクセスでは15分間キャッシュを利用し、手動更新で最新情報を取得します。</p>
         </section>
       )}
     </div>
