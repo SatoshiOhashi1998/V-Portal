@@ -11,7 +11,7 @@ export default function VtuberXPage() {
   const [embedError, setEmbedError] = useState(false)
   const vtuber = vtubers.find((item) => String(item.id) === id)
   const accountId = vtuber?.twitter_id?.replace(/^@/, '').trim()
-  const profileUrl = accountId ? `https://x.com/${encodeURIComponent(accountId)}` : null
+  const profileUrl = accountId ? `https://twitter.com/${encodeURIComponent(accountId)}` : null
 
   useEffect(() => {
     const container = timelineRef.current
