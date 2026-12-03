@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ExternalLink, LoaderCircle, Plus, Radio, RefreshCw, Trash2, Youtube } from 'lucide-react'
+import { ExternalLink, LoaderCircle, Plus, Radio, RefreshCw, Trash2, Video } from 'lucide-react'
 import {
   addTwitchChannel,
   deleteTwitchChannel,
@@ -318,7 +318,7 @@ function YouTubeMonitorPanel() {
       <section className="stream-channel-section">
         <div className="section-heading"><div><span className="eyebrow">REGISTERED CHANNELS</span><h2>監視チャンネル</h2></div><span className="result-count">{channels.length} CHANNELS</span></div>
         {loading ? <div className="empty-state"><LoaderCircle size={22} className="is-spinning" />読み込み中...</div> : channels.length === 0 ? (
-          <div className="empty-state"><Youtube size={25} /><strong>監視チャンネルがありません</strong><span>上の入力欄からYouTubeチャンネルを登録してください。</span></div>
+          <div className="empty-state"><Video size={25} /><strong>監視チャンネルがありません</strong><span>上の入力欄からYouTubeチャンネルを登録してください。</span></div>
         ) : (
           <div className="stream-channel-list">
             {channels.map((channel) => {
@@ -327,7 +327,7 @@ function YouTubeMonitorPanel() {
               return (
                 <article className="stream-channel-card" key={channel.channel_id}>
                   <div className="stream-channel-main">
-                    <div className="stream-channel-avatar"><Youtube size={19} /></div>
+                    <div className="stream-channel-avatar"><Video size={19} /></div>
                     <div className="stream-channel-info">
                       <div className="stream-channel-title-row"><h3>{channel.channel_name}</h3><span className={state?.is_live ? 'stream-live-badge' : 'stream-offline-badge'}>{state ? (state.is_live ? 'LIVE' : 'OFFLINE') : '未確認'}</span></div>
                       {state?.is_live ? <p>{state.title || '配信中'}</p> : <p className="stream-channel-muted">{channel.last_error ? `取得エラー：${channel.last_error}` : channel.last_checked_at ? `最終確認：${new Date(channel.last_checked_at).toLocaleString('ja-JP')}` : 'まだ配信状況を確認していません'}</p>}
@@ -363,7 +363,7 @@ export default function StreamMonitorPage() {
           aria-pressed={platform === 'youtube'}
           onClick={() => setPlatform('youtube')}
         >
-          <Youtube size={15} /> YouTube
+          <Video size={15} /> YouTube
         </button>
         <button
           type="button"
