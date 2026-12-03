@@ -70,3 +70,40 @@ export async function setTwitchMonitorEnabled(enabled) {
   const response = await api.post(`/api/twitch/monitor/${enabled ? 'start' : 'stop'}`)
   return getPayloadData(response.data)
 }
+
+export async function fetchYoutubeMonitorChannels() {
+  const response = await api.get('/api/youtube/monitor/channels')
+  return getPayloadData(response.data)
+}
+
+export async function addYoutubeMonitorChannel(channelUrl) {
+  const response = await api.post('/api/youtube/monitor/channels', { channel_url: channelUrl })
+  return getPayloadData(response.data)
+}
+
+export async function setYoutubeChannelSettings(channelId, settings) {
+  const response = await api.put(
+    `/api/youtube/monitor/channels/${encodeURIComponent(channelId)}`,
+    settings,
+  )
+  return getPayloadData(response.data)
+}
+
+export async function deleteYoutubeMonitorChannel(channelId) {
+  const response = await api.delete(
+    `/api/youtube/monitor/channels/${encodeURIComponent(channelId)}`,
+  )
+  return getPayloadData(response.data)
+}
+
+export async function fetchYoutubeMonitorStatus() {
+  const response = await api.get('/api/youtube/monitor/status')
+  return getPayloadData(response.data)
+}
+
+export async function setYoutubeMonitorEnabled(enabled) {
+  const response = await api.post(
+    `/api/youtube/monitor/${enabled ? 'start' : 'stop'}`,
+  )
+  return getPayloadData(response.data)
+}
