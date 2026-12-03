@@ -332,6 +332,7 @@ function YouTubeMonitorPanel() {
                       <div className="stream-channel-title-row"><h3>{channel.channel_name}</h3><span className={state?.is_live ? 'stream-live-badge' : 'stream-offline-badge'}>{state ? (state.is_live ? 'LIVE' : 'OFFLINE') : '未確認'}</span></div>
                       {state?.is_live ? <p>{state.title || '配信中'}</p> : <p className="stream-channel-muted">{channel.last_error ? `取得エラー：${channel.last_error}` : channel.last_checked_at ? `最終確認：${new Date(channel.last_checked_at).toLocaleString('ja-JP')}` : 'まだ配信状況を確認していません'}</p>}
                       {state?.is_live && <small>{state.started_at ? `開始 ${new Date(state.started_at).toLocaleString('ja-JP')}` : '配信中'}</small>}
+                      {state?.is_live && channel.last_error && <small className="stream-channel-muted">取得エラーのため前回状態を表示中</small>}
                     </div>
                     <a className="stream-external-link" href={channel.channel_url} target="_blank" rel="noreferrer" title="YouTubeチャンネルを開く"><ExternalLink size={15} /></a>
                   </div>
