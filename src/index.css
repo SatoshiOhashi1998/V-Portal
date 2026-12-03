@@ -280,3 +280,11 @@ a { color: inherit; text-decoration: none; }
   .stream-channel-card { padding: 13px; }
   .stream-channel-controls { gap: 11px; margin-left: 0; }
 }
+
+
+/* Stream monitor platform switcher */
+.stream-platform-tabs { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+.stream-platform-tabs button { min-width: 112px; justify-content: center; }
+@media(max-width:760px) {
+  .stream-platform-tabs button { flex: 1; }
+}
