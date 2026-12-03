@@ -232,3 +232,51 @@ a { color: inherit; text-decoration: none; }
   .youtube-video-action { min-height: 30px; padding-inline: 5px; font-size: 9px; }
   .youtube-video-open { display: inline-flex!important; }
 }
+
+
+/* Twitch stream monitor */
+.stream-monitor-overview,.stream-add-panel,.stream-channel-card { border: 1px solid var(--border); border-radius: 13px; background: var(--surface); }
+.stream-monitor-overview { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px; }
+.stream-monitor-status-line { display: flex; align-items: center; gap: 9px; margin-top: 10px; color: #e9e8f2; font-size: 15px; }
+.stream-status-dot { width: 8px; height: 8px; border-radius: 50%; background: #777c93; }
+.stream-status-dot.active { background: #83d5ad; box-shadow: 0 0 10px rgba(131,213,173,.55); }
+.stream-status-meta,.stream-monitor-overview p,.stream-add-panel>p { color: #858aa1; font-size: 10px; }
+.stream-monitor-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.stream-stop-button,.stream-icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 35px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: #b9bbce; font-size: 10px; cursor: pointer; }
+.stream-stop-button:hover:not(:disabled),.stream-icon-button:hover { border-color: rgba(243,154,194,.4); color: #f0a9c7; }
+.stream-monitor-actions button:disabled { opacity: .4; cursor: not-allowed; }
+.stream-add-panel { display: grid; gap: 12px; padding: 20px; }
+.stream-add-panel h2,.stream-channel-section h2 { margin: 6px 0 0; color: #eeedf6; font-size: 18px; font-weight: 600; }
+.stream-add-form { display: flex; gap: 9px; }
+.stream-add-form input { flex: 1; min-width: 0; min-height: 39px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; outline: 0; background: #11131d; color: var(--text); font-size: 11px; }
+.stream-add-form input:focus { border-color: rgba(169,149,255,.5); }
+.stream-add-panel>p { margin: 0; }
+.stream-notice-success { padding: 12px 15px; border: 1px solid rgba(131,213,173,.2); border-radius: 9px; background: rgba(131,213,173,.07); color: #9adbc9; font-size: 11px; }
+.stream-channel-section { display: grid; gap: 16px; }
+.stream-channel-list { display: grid; gap: 10px; }
+.stream-channel-card { padding: 15px 17px; }
+.stream-channel-main { display: flex; align-items: center; gap: 13px; }
+.stream-channel-avatar { width: 40px; height: 40px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; background: rgba(169,149,255,.12); color: #b6a6ff; }
+.stream-channel-info { flex: 1; min-width: 0; }
+.stream-channel-title-row { display: flex; align-items: center; gap: 9px; }
+.stream-channel-title-row h3 { margin: 0; color: #e9e8f2; font-size: 12px; font-weight: 600; }
+.stream-channel-info p { overflow: hidden; margin: 6px 0 3px; color: #bcb9d1; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.stream-channel-info small,.stream-channel-info .stream-channel-muted { color: #858aa1; font-size: 9px; }
+.stream-live-badge,.stream-offline-badge { padding: 3px 7px; border-radius: 5px; font-size: 8px; font-weight: 700; letter-spacing: .5px; }
+.stream-live-badge { background: rgba(239,105,125,.15); color: #f29aaa; }
+.stream-offline-badge { background: rgba(145,150,173,.12); color: #9296ad; }
+.stream-external-link { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--border); border-radius: 8px; color: #aaa0df; }
+.stream-channel-controls { display: flex; align-items: center; gap: 16px; margin: 13px 0 0 53px; padding-top: 12px; border-top: 1px solid var(--border); }
+.stream-channel-controls label { display: inline-flex; align-items: center; gap: 6px; color: #a7a9bd; font-size: 10px; }
+.stream-channel-controls input { accent-color: #a995ff; }
+.stream-delete-button { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; border: 0; background: transparent; color: #b98d9b; font-size: 10px; cursor: pointer; }
+.stream-delete-button:disabled { opacity: .4; cursor: wait; }
+@media(max-width:760px) {
+  .stream-monitor-overview { align-items: flex-start; flex-direction: column; padding: 15px; }
+  .stream-monitor-actions { width: 100%; }
+  .stream-add-panel { padding: 15px; }
+  .stream-add-form { flex-direction: column; }
+  .stream-add-form button { justify-content: center; }
+  .stream-channel-card { padding: 13px; }
+  .stream-channel-controls { gap: 11px; margin-left: 0; }
+}

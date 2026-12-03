@@ -40,3 +40,33 @@ export function getApiErrorMessage(error) {
   }
   return error.message || 'データの取得に失敗しました。'
 }
+
+export async function fetchTwitchChannels() {
+  const response = await api.get('/api/twitch/channels')
+  return getPayloadData(response.data)
+}
+
+export async function addTwitchChannel(channelUrl) {
+  const response = await api.post('/api/twitch/channels', { channel_url: channelUrl })
+  return getPayloadData(response.data)
+}
+
+export async function setTwitchChannelSettings(userId, settings) {
+  const response = await api.put(`/api/twitch/channels/${encodeURIComponent(userId)}`, settings)
+  return getPayloadData(response.data)
+}
+
+export async function deleteTwitchChannel(userId) {
+  const response = await api.delete(`/api/twitch/channels/${encodeURIComponent(userId)}`)
+  return getPayloadData(response.data)
+}
+
+export async function fetchTwitchMonitorStatus() {
+  const response = await api.get('/api/twitch/monitor/status')
+  return getPayloadData(response.data)
+}
+
+export async function setTwitchMonitorEnabled(enabled) {
+  const response = await api.post(`/api/twitch/monitor/${enabled ? 'start' : 'stop'}`)
+  return getPayloadData(response.data)
+}

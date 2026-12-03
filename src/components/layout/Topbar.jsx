@@ -6,6 +6,7 @@ const pageTitles = {
   '/vtubers': 'VTuber一覧',
   '/favorites': 'お気に入り',
   '/videos': '動画・配信',
+  '/streams': '配信監視',
   '/settings': '設定',
 }
 
