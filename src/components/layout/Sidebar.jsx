@@ -1,11 +1,12 @@
 import { NavLink } from 'react-router-dom'
-import { Heart, LayoutDashboard, PlaySquare, Settings, Sparkles, Users } from 'lucide-react'
+import { Heart, LayoutDashboard, PlaySquare, Settings, Sparkles, Users, RadioTower } from 'lucide-react'
 
 const navigation = [
   { to: '/', label: 'ダッシュボード', icon: LayoutDashboard, end: true },
   { to: '/vtubers', label: 'VTuber一覧', icon: Users },
   { to: '/favorites', label: 'お気に入り', icon: Heart },
   { to: '/videos', label: '動画・配信', icon: PlaySquare },
+  { to: '/streams', label: '配信監視', icon: RadioTower },
 ]
 
 export default function Sidebar() {
