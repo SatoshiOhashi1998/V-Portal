@@ -36,7 +36,11 @@ export default function StreamMonitorPage() {
     }
   }, [])
 
-  useEffect(() => { loadData() }, [loadData])
+  useEffect(() => {
+    loadData()
+    const intervalId = window.setInterval(loadData, 60_000)
+    return () => window.clearInterval(intervalId)
+  }, [loadData])
 
   const handleAdd = async (event) => {
     event.preventDefault()
@@ -152,7 +156,7 @@ export default function StreamMonitorPage() {
                   <div className="stream-channel-main">
                     <div className="stream-channel-avatar"><Radio size={19} /></div>
                     <div className="stream-channel-info">
-                      <div className="stream-channel-title-row"><h3>{channel.user_login}</h3><span className={state?.is_live ? 'stream-live-badge' : 'stream-offline-badge'}>{state?.is_live ? 'LIVE' : 'OFFLINE'}</span></div>
+                      <div className="stream-channel-title-row"><h3>{channel.user_login}</h3><span className={state?.is_live ? 'stream-live-badge' : 'stream-offline-badge'}>{state ? (state.is_live ? 'LIVE' : 'OFFLINE') : '未確認'}</span></div>
                       {state?.is_live ? <><p>{state.title || '配信中'}</p><small>{state.game_name || 'カテゴリ未設定'} · 開始 {state.started_at ? new Date(state.started_at).toLocaleString('ja-JP') : '不明'}</small></> : <p className="stream-channel-muted">{state?.detected_at ? `最終確認：${new Date(state.detected_at).toLocaleString('ja-JP')}` : 'まだ配信状況を確認していません'}</p>}
                     </div>
                     <a className="stream-external-link" href={channel.channel_url} target="_blank" rel="noreferrer" title="Twitchチャンネルを開く"><ExternalLink size={15} /></a>
