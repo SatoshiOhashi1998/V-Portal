@@ -7,10 +7,13 @@ import {
   Play,
   Radio,
   RefreshCw,
+  Clock,
+  Check,
 } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { useVtubers } from '../../../hooks/useVtubers.js'
 import { fetchVtuberYoutubeVideos, getApiErrorMessage } from '../../../services/api.js'
+import { addWatchLaterVideo, isInWatchLater } from '../../watchLater/watchLaterStorage.js'
 
 const TABS = [
   { id: 'all', label: 'すべて', icon: Play },
@@ -47,7 +50,13 @@ function getMyTubeUrl(videoId) {
   return `http://localhost:5000/react/MediaPlayer/watch?v=${encodeURIComponent(videoId)}&type=youtube`
 }
 
-function VideoCard({ video }) {
+function VideoCard({ video, channelName }) {
+  const [saved, setSaved] = useState(() => isInWatchLater(video.id))
+  const handleWatchLater = () => {
+    if (saved) return
+    addWatchLaterVideo({ videoId: video.id, title: video.title, channelName, thumbnailUrl: video.thumbnail, videoUrl: video.url })
+    setSaved(true)
+  }
   const statusLabel = {
     live: '配信中',
     upcoming: '配信予定',
@@ -83,6 +92,9 @@ function VideoCard({ video }) {
       </div>
       </a>
       <div className="youtube-video-actions">
+        <button type="button" className={saved ? "youtube-video-action watch-later-added" : "youtube-video-action watch-later-add"} onClick={handleWatchLater} disabled={saved}>
+          {saved ? <Check size={13} /> : <Clock size={13} />} {saved ? "追加済み" : "あとでみる"}
+        </button>
         <a className="youtube-video-action" href={video.url} target="_blank" rel="noopener noreferrer">
           YouTubeで開く <ArrowUpRight size={12} />
         </a>
@@ -235,7 +247,7 @@ export default function VtuberYouTubePage() {
             </div>
           ) : (
             <div className="youtube-video-grid">
-              {visibleVideos.map((video) => <VideoCard key={video.id} video={video} />)}
+              {visibleVideos.map((video) => <VideoCard key={video.id} video={video} channelName={vtuber.name} />)}
             </div>
           )}
 

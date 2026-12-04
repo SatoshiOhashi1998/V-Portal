@@ -8,8 +8,11 @@ import {
   RefreshCw,
   Search,
   Star,
+  Clock,
+  Check,
 } from 'lucide-react'
 import { fetchAllVtuberYoutubeVideos, getApiErrorMessage } from '../../../services/api.js'
+import { addWatchLaterVideo, isInWatchLater } from '../../watchLater/watchLaterStorage.js'
 
 const TABS = [
   { id: 'all', label: 'すべて', icon: Play },
@@ -45,6 +48,12 @@ function getMyTubeUrl(videoId) {
 }
 
 function VideoCard({ video }) {
+  const [saved, setSaved] = useState(() => isInWatchLater(video.id))
+  const handleWatchLater = () => {
+    if (saved) return
+    addWatchLaterVideo({ videoId: video.id, title: video.title, channelName: video.vtuber_name, thumbnailUrl: video.thumbnail, videoUrl: video.url })
+    setSaved(true)
+  }
   const statusLabel = {
     live: '配信中',
     upcoming: '配信予定',
@@ -85,6 +94,9 @@ function VideoCard({ video }) {
       </div>
       </a>
       <div className="youtube-video-actions">
+        <button type="button" className={saved ? "youtube-video-action watch-later-added" : "youtube-video-action watch-later-add"} onClick={handleWatchLater} disabled={saved}>
+          {saved ? <Check size={13} /> : <Clock size={13} />} {saved ? "追加済み" : "あとでみる"}
+        </button>
         <a className="youtube-video-action" href={video.url} target="_blank" rel="noopener noreferrer">
           YouTubeで開く
         </a>
