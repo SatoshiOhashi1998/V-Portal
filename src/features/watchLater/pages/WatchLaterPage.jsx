@@ -67,7 +67,7 @@ export default function WatchLaterPage() {
                 </a>
                 <div className="watch-later-actions">
                   <a className="youtube-video-action mytube" href={getMyTubeUrl(video.videoId)}>
-                    <Play size={13} /> 再生
+                    <Play size={13} /> MyTube
                   </a>
                   {video.videoUrl && (
                     <a className="youtube-video-action" href={video.videoUrl} target="_blank" rel="noopener noreferrer">
