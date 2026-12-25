@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ExternalLink, LoaderCircle, Plus, Radio, RefreshCw, Trash2, Video, Youtube } from 'lucide-react'
+import { ExternalLink, LoaderCircle, Plus, Radio, RefreshCw, Trash2, Video } from 'lucide-react'
 import {
   addTwitchChannel,
   deleteTwitchChannel,
@@ -175,7 +175,7 @@ function TwitchMonitorPanel() {
                         target="_blank"
                         rel="noreferrer"
                       >
-                        <Youtube size={15} /> YouTubeで開く
+                        <ExternalLink size={15} /> YouTubeで開く
                       </a>
                       <a
                         className="stream-stop-button"
