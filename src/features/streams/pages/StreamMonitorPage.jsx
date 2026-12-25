@@ -323,7 +323,7 @@ function YouTubeMonitorPanel() {
           <div className="stream-channel-list">
             {channels.map((channel) => {
               const state = channel.state
-              const videoId = state?.video_id
+              const videoId = state?.stream_id
               const busy = busyId === channel.channel_id
               return (
                 <article className="stream-channel-card" key={channel.channel_id}>
