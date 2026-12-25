@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ExternalLink, LoaderCircle, Plus, Radio, RefreshCw, Trash2, Video } from 'lucide-react'
+import { ExternalLink, LoaderCircle, Plus, Radio, RefreshCw, Trash2, Video, Youtube } from 'lucide-react'
 import {
   addTwitchChannel,
   deleteTwitchChannel,
@@ -167,6 +167,26 @@ function TwitchMonitorPanel() {
                     </div>
                     <a className="stream-external-link" href={channel.channel_url} target="_blank" rel="noreferrer" title="Twitchチャンネルを開く"><ExternalLink size={15} /></a>
                   </div>
+                  {state?.is_live && videoId && (
+                    <div className="stream-channel-controls">
+                      <a
+                        className="video-refresh-button"
+                        href={`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <Youtube size={15} /> YouTubeで開く
+                      </a>
+                      <a
+                        className="stream-stop-button"
+                        href={`http://localhost:5000/react/MediaPlayer/watch?v=${encodeURIComponent(videoId)}&type=youtube`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <Video size={15} /> MyTubeで開く
+                      </a>
+                    </div>
+                  )}
                   <div className="stream-channel-controls">
                     <label><input type="checkbox" checked={channel.is_monitoring} disabled={busy} onChange={(event) => updateChannel(channel, { is_monitoring: event.target.checked })} />監視</label>
                     <label><input type="checkbox" checked={channel.auto_open} disabled={busy} onChange={(event) => updateChannel(channel, { auto_open: event.target.checked })} />自動起動</label>
@@ -323,6 +343,7 @@ function YouTubeMonitorPanel() {
           <div className="stream-channel-list">
             {channels.map((channel) => {
               const state = channel.state
+              const videoId = state?.video_id
               const busy = busyId === channel.channel_id
               return (
                 <article className="stream-channel-card" key={channel.channel_id}>
