@@ -54,6 +54,8 @@ function VideoCard({ video, saved }) {
     setSaving(true)
     try {
       await addWatchLaterVideo({ videoId: video.id, title: video.title, channelName: video.vtuber_name, thumbnailUrl: video.thumbnail, videoUrl: video.url })
+    } catch {
+      // Keep the control available when the API request fails.
     } finally {
       setSaving(false)
     }
