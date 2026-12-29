@@ -12,7 +12,7 @@ import {
   Check,
 } from 'lucide-react'
 import { fetchAllVtuberYoutubeVideos, getApiErrorMessage } from '../../../services/api.js'
-import { addWatchLaterVideo, isInWatchLater } from '../../watchLater/watchLaterStorage.js'
+import { addWatchLaterVideo, isInWatchLater, subscribeWatchLater } from '../../watchLater/watchLaterStorage.js'
 
 const TABS = [
   { id: 'all', label: 'すべて', icon: Play },
@@ -47,12 +47,16 @@ function getMyTubeUrl(videoId) {
   return `http://localhost:5000/react/MediaPlayer/watch?v=${encodeURIComponent(videoId)}&type=youtube`
 }
 
-function VideoCard({ video }) {
-  const [saved, setSaved] = useState(() => isInWatchLater(video.id))
-  const handleWatchLater = () => {
-    if (saved) return
-    addWatchLaterVideo({ videoId: video.id, title: video.title, channelName: video.vtuber_name, thumbnailUrl: video.thumbnail, videoUrl: video.url })
-    setSaved(true)
+function VideoCard({ video, saved }) {
+  const [saving, setSaving] = useState(false)
+  const handleWatchLater = async () => {
+    if (saved || saving) return
+    setSaving(true)
+    try {
+      await addWatchLaterVideo({ videoId: video.id, title: video.title, channelName: video.vtuber_name, thumbnailUrl: video.thumbnail, videoUrl: video.url })
+    } finally {
+      setSaving(false)
+    }
   }
   const statusLabel = {
     live: '配信中',
@@ -94,8 +98,8 @@ function VideoCard({ video }) {
       </div>
       </a>
       <div className="youtube-video-actions">
-        <button type="button" className={saved ? "youtube-video-action watch-later-added" : "youtube-video-action watch-later-add"} onClick={handleWatchLater} disabled={saved}>
-          {saved ? <Check size={13} /> : <Clock size={13} />} {saved ? "追加済み" : "あとでみる"}
+        <button type="button" className={saved ? "youtube-video-action watch-later-added" : "youtube-video-action watch-later-add"} onClick={handleWatchLater} disabled={saved || saving}>
+          {saved ? <Check size={13} /> : <Clock size={13} />} {saved ? "追加済み" : saving ? "追加中..." : "あとでみる"}
         </button>
         <a className="youtube-video-action" href={video.url} target="_blank" rel="noopener noreferrer">
           YouTubeで開く
@@ -119,6 +123,9 @@ export default function VideosPage() {
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState('')
   const [lastUpdated, setLastUpdated] = useState(null)
+  const [watchLaterVersion, setWatchLaterVersion] = useState(0)
+
+  useEffect(() => subscribeWatchLater(() => setWatchLaterVersion((value) => value + 1)), [])
 
   const loadVideos = useCallback(async ({ refresh = false } = {}) => {
     if (refresh) setRefreshing(true)
@@ -234,7 +241,7 @@ export default function VideosPage() {
               </div>
             ) : (
               <div className="youtube-video-grid">
-                {visibleVideos.map((video) => <VideoCard key={`${video.vtuber_id}-${video.id}`} video={video} />)}
+                {visibleVideos.map((video) => <VideoCard key={`${video.vtuber_id}-${video.id}`} video={video} saved={isInWatchLater(video.id)} watchLaterVersion={watchLaterVersion} />)}
               </div>
             )}
           </>
