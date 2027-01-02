@@ -1,11 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Clock, ExternalLink, Play, Trash2 } from 'lucide-react'
-import {
-  getWatchLaterVideos,
-  refreshWatchLaterVideos,
-  removeWatchLaterVideo,
-  subscribeWatchLater,
-} from '../watchLaterStorage.js'
+import { getWatchLaterVideos, refreshWatchLaterVideos, removeWatchLaterVideo, subscribeWatchLater } from '../watchLaterStorage.js'
+import { enrichWatchLaterVideos } from '../watchLaterMetadata.js'
+import './watchLaterPage.css'
 
 function getMyTubeUrl(videoId) {
   return `http://localhost:5000/react/MediaPlayer/watch?v=${encodeURIComponent(videoId)}&type=youtube`
@@ -13,71 +10,98 @@ function getMyTubeUrl(videoId) {
 
 export default function WatchLaterPage() {
   const [videos, setVideos] = useState(() => getWatchLaterVideos())
+  const [metadata, setMetadata] = useState([])
+  const [query, setQuery] = useState('')
+  const [channelFilter, setChannelFilter] = useState('')
+  const [tagFilter, setTagFilter] = useState('')
+  const [groupFilter, setGroupFilter] = useState('all')
+  const [sortOrder, setSortOrder] = useState('newest')
   const [error, setError] = useState('')
 
   useEffect(() => {
     let active = true
-    refreshWatchLaterVideos()
-      .then((items) => { if (active) setVideos(items) })
-      .catch(() => { if (active) setError('あとでみる一覧を取得できませんでした。PersonalHub APIの接続を確認してください。') })
-    const unsubscribe = subscribeWatchLater(() => setVideos(getWatchLaterVideos()))
+    const sync = async (items) => {
+      setVideos(items)
+      const enriched = await enrichWatchLaterVideos(items)
+      if (active) setMetadata(enriched)
+    }
+    refreshWatchLaterVideos().then(sync).catch(() => {
+      if (active) setError('あとでみる一覧を取得できませんでした。PersonalHub APIの接続を確認してください。')
+    })
+    const unsubscribe = subscribeWatchLater((items) => { sync(items).catch(() => {}) })
     return () => { active = false; unsubscribe() }
   }, [])
+
+  const channels = useMemo(() => {
+    const values = new Map()
+    metadata.filter((video) => video.cacheExists && video.channelId).forEach((video) => values.set(video.channelId, video.channelName))
+    return [...values].sort((a, b) => a[1].localeCompare(b[1], 'ja'))
+  }, [metadata])
+  const tags = useMemo(() => [...new Set(metadata.flatMap((video) => video.tags))].sort((a, b) => a.localeCompare(b, 'ja')), [metadata])
+  const filtered = useMemo(() => {
+    const keyword = query.trim().toLocaleLowerCase()
+    return metadata.filter((video) => {
+      if (groupFilter === 'unclassified' && video.cacheExists) return false
+      if (groupFilter === 'classified' && !video.cacheExists) return false
+      if (channelFilter && video.channelId !== channelFilter) return false
+      if (tagFilter && !video.tags.includes(tagFilter)) return false
+      if (keyword && ![video.title, video.channelName, video.videoId, ...video.tags].some((value) => String(value || '').toLocaleLowerCase().includes(keyword))) return false
+      return true
+    }).sort((a, b) => {
+      const diff = new Date(a.addedAt || 0).getTime() - new Date(b.addedAt || 0).getTime()
+      return sortOrder === 'newest' ? -diff : diff
+    })
+  }, [metadata, query, channelFilter, tagFilter, groupFilter, sortOrder])
+
+  const classified = filtered.filter((video) => video.cacheExists)
+  const unclassified = filtered.filter((video) => !video.cacheExists)
 
   const handleRemove = async (video) => {
     if (!window.confirm(`「${video.title || video.videoId}」をあとでみるから削除しますか？`)) return
     try {
       const nextVideos = await removeWatchLaterVideo(video.videoId)
       setVideos(nextVideos)
+      setMetadata(await enrichWatchLaterVideos(nextVideos))
       setError('')
     } catch {
       setError('あとでみるの削除に失敗しました。PersonalHub APIの接続を確認してください。')
     }
   }
 
-  return (
-    <div className="page-stack watch-later-page">
-      <section className="page-intro">
-        <span className="eyebrow">YOUR VIDEO LIST</span>
-        <h1>あとでみる</h1>
-        <p>PersonalHubで管理している、あとで視聴したい動画の一覧です。</p>
-      </section>
-      {error && <div className="alert error" role="alert">{error}</div>}
-      <section className="watch-later-section">
-        <div className="section-heading">
-          <div><span className="eyebrow">SAVED VIDEOS</span><h2>保存した動画</h2></div>
-          <span className="result-count">{videos.length} VIDEOS</span>
+  function renderCards(items) {
+    return <div className="watch-later-grid">{items.map((video) => <article className="watch-later-card" key={video.videoId}>
+      <a className="watch-later-card-main" href={getMyTubeUrl(video.videoId)}>
+        <div className="watch-later-thumbnail">{video.thumbnailUrl ? <img src={video.thumbnailUrl} alt="" loading="lazy" /> : <div className="youtube-thumbnail-placeholder"><Play size={26} /></div>}</div>
+        <div className="watch-later-info"><h3>{video.title || 'タイトル不明'}</h3>{video.channelName && <span>{video.channelName}</span>}
+          <small>追加：{video.addedAt ? new Date(video.addedAt).toLocaleString('ja-JP') : '—'}</small>
+          {video.tags.length > 0 && <div className="watch-later-tags">{video.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>}
         </div>
-        {videos.length === 0 ? (
-          <div className="empty-state watch-later-empty">
-            <Clock size={27} />
-            <strong>あとでみる動画はありません</strong>
-            <span>「動画・配信」ページから動画を追加してください。</span>
-          </div>
-        ) : (
-          <div className="watch-later-grid">
-            {videos.map((video) => (
-              <article className="watch-later-card" key={video.videoId}>
-                <a className="watch-later-card-main" href={getMyTubeUrl(video.videoId)}>
-                  <div className="watch-later-thumbnail">
-                    {video.thumbnailUrl ? <img src={video.thumbnailUrl} alt="" loading="lazy" /> : <div className="youtube-thumbnail-placeholder"><Play size={26} /></div>}
-                  </div>
-                  <div className="watch-later-info">
-                    <h3>{video.title || 'タイトル不明'}</h3>
-                    {video.channelName && <span>{video.channelName}</span>}
-                    <small>追加：{video.addedAt ? new Date(video.addedAt).toLocaleString('ja-JP') : '—'}</small>
-                  </div>
-                </a>
-                <div className="watch-later-actions">
-                  <a className="youtube-video-action mytube" href={getMyTubeUrl(video.videoId)}><Play size={13} /> MyTube</a>
-                  {video.videoUrl && <a className="youtube-video-action" href={video.videoUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={13} /> YouTube</a>}
-                  <button type="button" className="watch-later-remove" onClick={() => handleRemove(video)} aria-label={`${video.title}を削除`}><Trash2 size={15} /> 削除</button>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-    </div>
-  )
+      </a>
+      <div className="watch-later-actions">
+        <a className="youtube-video-action mytube" href={getMyTubeUrl(video.videoId)}><Play size={13} /> MyTube</a>
+        {video.videoUrl && <a className="youtube-video-action" href={video.videoUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={13} /> YouTube</a>}
+        <button type="button" className="watch-later-remove" onClick={() => handleRemove(video)} aria-label={`${video.title}を削除`}><Trash2 size={15} /> 削除</button>
+      </div>
+    </article>)}</div>
+  }
+
+  return <div className="page-stack watch-later-page">
+    <section className="page-intro"><span className="eyebrow">YOUR VIDEO LIST</span><h1>あとでみる</h1><p>PersonalHubのYouTube Cache・チャンネルタグと連携した動画一覧です。</p></section>
+    {error && <div className="alert error" role="alert">{error}</div>}
+    <section className="watch-later-section">
+      <div className="watch-later-filters">
+        <label>検索<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="動画タイトル・チャンネル名・タグ・動画ID" /></label>
+        <label>チャンネル<select value={channelFilter} onChange={(event) => setChannelFilter(event.target.value)}><option value="">すべて</option>{channels.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
+        <label>タグ<select value={tagFilter} onChange={(event) => setTagFilter(event.target.value)}><option value="">すべて</option>{tags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}</select></label>
+        <label>分類<select value={groupFilter} onChange={(event) => setGroupFilter(event.target.value)}><option value="all">すべて</option><option value="classified">分類済み</option><option value="unclassified">未分類</option></select></label>
+        <label>並び順<select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}><option value="newest">追加日時：新しい順</option><option value="oldest">追加日時：古い順</option></select></label>
+        <button type="button" className="watch-later-filter-reset" onClick={() => { setQuery(''); setChannelFilter(''); setTagFilter(''); setGroupFilter('all'); setSortOrder('newest') }}>条件をクリア</button>
+      </div>
+      <div className="section-heading"><div><span className="eyebrow">SAVED VIDEOS</span><h2>検索結果</h2></div><span className="result-count">{filtered.length} VIDEOS</span></div>
+      {filtered.length === 0 ? <div className="empty-state watch-later-empty"><Clock size={27}/><strong>該当する動画はありません</strong><span>検索条件やフィルターを変更してください。</span></div> : <>
+        {classified.length > 0 && <section className="watch-later-result-group"><h2>分類済み <span>{classified.length} 件</span></h2>{renderCards(classified)}</section>}
+        {unclassified.length > 0 && <section className="watch-later-result-group is-unclassified"><h2>未分類（YouTube Cache未登録） <span>{unclassified.length} 件</span></h2><p>Cacheに動画情報がないため、あとでみるに保存された情報で表示しています。</p>{renderCards(unclassified)}</section>}
+      </>}
+    </section>
+  </div>
 }
