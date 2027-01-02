@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Clock, ExternalLink, Play, Trash2 } from 'lucide-react'
-import { getWatchLaterVideos, refreshWatchLaterVideos, removeWatchLaterVideo, subscribeWatchLater } from '../watchLaterStorage.js'
+import { refreshWatchLaterVideos, removeWatchLaterVideo, subscribeWatchLater } from '../watchLaterStorage.js'
 import { enrichWatchLaterVideos } from '../watchLaterMetadata.js'
 import './watchLaterPage.css'
 
@@ -9,7 +9,6 @@ function getMyTubeUrl(videoId) {
 }
 
 export default function WatchLaterPage() {
-  const [videos, setVideos] = useState(() => getWatchLaterVideos())
   const [metadata, setMetadata] = useState([])
   const [query, setQuery] = useState('')
   const [channelFilter, setChannelFilter] = useState('')
@@ -21,7 +20,6 @@ export default function WatchLaterPage() {
   useEffect(() => {
     let active = true
     const sync = async (items) => {
-      setVideos(items)
       const enriched = await enrichWatchLaterVideos(items)
       if (active) setMetadata(enriched)
     }
@@ -60,7 +58,6 @@ export default function WatchLaterPage() {
     if (!window.confirm(`「${video.title || video.videoId}」をあとでみるから削除しますか？`)) return
     try {
       const nextVideos = await removeWatchLaterVideo(video.videoId)
-      setVideos(nextVideos)
       setMetadata(await enrichWatchLaterVideos(nextVideos))
       setError('')
     } catch {
